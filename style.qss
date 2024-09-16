@@ -1,0 +1,22 @@
+QWidget {
+    background-color: #1D1818;
+}
+
+#balance_panel {
+    background-color: #2E2929;
+    border-radius: 18px;
+}
+
+#current_balance_txt {
+    color: rgb(207, 187, 187);
+    font-size: 19px;
+    background: none;
+    font-weight: 300;
+}
+
+#balance_txt {
+    background: none;
+    color: white;
+    font-size: 27px;
+    font-weight: 500;
+}
