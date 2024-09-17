@@ -20,3 +20,53 @@ QWidget {
     font-size: 27px;
     font-weight: 500;
 }
+
+#amount_label {
+    color: white;
+    font-size: 14px;
+    font-weight: 400;
+}
+
+#date_label {
+    color: white;
+    font-size: 14px;
+    font-weight: 400;
+}
+
+#time_label {
+    color: white;
+    font-size: 14px;
+    font-weight: 400;
+    
+}
+
+#amount_box {
+    border: 2px solid rgb(129, 126, 122);
+    border-radius: 7px;
+    width: 90px;
+    padding: 3px;
+}
+
+#date_box {
+    border: 2px solid rgb(129, 126, 122);
+    border-radius: 7px;
+    width: 110px;
+    padding: 3px;
+}
+
+#time_box {
+    border: 2px solid rgb(129, 126, 122);
+    border-radius: 7px;
+    width: 97px;
+    padding: 3px;
+}
+
+#toggle_button {
+    color: rgb(218, 206, 206);
+    font-size: 10px;
+    font-weight: bold;
+    background-color: #222121;
+    border: none;
+    border-radius: 5px;
+}
+

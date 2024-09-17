@@ -1,51 +1,47 @@
-import sys
-from PyQt5.QtWidgets import QApplication, QWidget, QFrame, QLabel
-from PyQt5.QtCore import Qt
+from PyQt5.QtWidgets import QApplication, QPushButton, QWidget, QVBoxLayout
 
-class Capito(QWidget):
-
+class ToggleButtonDemo(QWidget):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Capito")
-        self.setFixedSize(569, 635)
 
-        # Balance showing panel
-        self.balance_panel = QFrame(self)
-        self.balance_panel.setFrameShape(QFrame.StyledPanel)
-        self.balance_panel.setGeometry(22, 47, 323, 54)
+        self.init_ui()
 
-        # Initial balance
-        self.balance = 0
+    def init_ui(self):
+        layout = QVBoxLayout()
 
-        # Current balance label
-        self.current_balance_txt = QLabel("Current Balance: ", self.balance_panel)
+        # Create a QPushButton with default text "AM"
+        self.toggle_button = QPushButton("AM", self)
+        self.toggle_button.setStyleSheet("""
+            QPushButton {
+                font-size: 16px;
+                padding: 10px 20px;
+                border: 2px solid #0078d4;
+                border-radius: 5px;
+                background-color: #ffffff;
+                color: #0078d4;
+            }
+            QPushButton:pressed {
+                background-color: #0078d4;
+                color: #ffffff;
+            }
+        """)
         
-        # Set alignment for the text inside the label
-        self.current_balance_txt.setAlignment(Qt.AlignVCenter | Qt.AlignLeft)
+        # Connect button click event to toggle method
+        self.toggle_button.clicked.connect(self.toggle_am_pm)
+        
+        layout.addWidget(self.toggle_button)
+        self.setLayout(layout)
+        
+        self.setWindowTitle('AM/PM Toggle Button')
 
-        # Set the font size (optional, adjust as necessary)
-        font = self.current_balance_txt.font()
-        font.setPointSize(14)  # Example font size
-        self.current_balance_txt.setFont(font)
+    def toggle_am_pm(self):
+        if self.toggle_button.text() == "AM":
+            self.toggle_button.setText("PM")
+        else:
+            self.toggle_button.setText("AM")
 
-        # Calculate Y position to vertically center the label in the panel
-        panel_height = self.balance_panel.height()
-        label_height = self.current_balance_txt.sizeHint().height()
-        y = int((panel_height - label_height) / 2)
-
-        # Set geometry with enough width to see alignment effects
-        self.current_balance_txt.setGeometry(10, y, 200, label_height)
-
-        # Defining Object Names (for applying styles if needed)
-        self.balance_panel.setObjectName("balance_panel")
-        self.current_balance_txt.setObjectName("current_balance_txt")
-
-        # Setting style.qss file as the style sheet of this window (if you have one)
-        with open("style.qss", "r") as file:
-            self.setStyleSheet(file.read())
-
-# Create and run the application
-capito = QApplication(sys.argv)
-window = Capito()
-window.show()
-sys.exit(capito.exec_())
+# Run the application
+app = QApplication([])
+demo = ToggleButtonDemo()
+demo.show()
+app.exec_()
