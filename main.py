@@ -1,7 +1,7 @@
 import sys
-from PyQt5.QtWidgets import QApplication, QWidget, QFrame, QLabel, QLineEdit, QPushButton, QHBoxLayout, QVBoxLayout, QComboBox
+from PyQt5.QtWidgets import QApplication, QWidget, QFrame, QLabel, QLineEdit, QPushButton, QRadioButton, QHBoxLayout, QVBoxLayout, QComboBox
 from PyQt5.QtCore import Qt
-from PyQt5.QtGui import QFont, QFontDatabase
+from PyQt5.QtGui import QFont, QFontDatabase, QIcon
 
 class Capito(QWidget):
 
@@ -9,6 +9,7 @@ class Capito(QWidget):
 
         super().__init__()
         self.setWindowTitle("Capito")
+        self.setWindowIcon(QIcon("money.png"))
         self.setFixedSize(569, 635)
 
 
@@ -46,6 +47,12 @@ class Capito(QWidget):
         self.toggle_button.move(516, y + 4)
         self.toggle_button.setFixedSize(33, 20)
         self.toggle_button.clicked.connect(self.toggle_between)
+
+
+        self.paid = QRadioButton("Paid", self)
+        self.paid.move(28, 190)
+        self.received = QRadioButton("Received", self)
+        self.received.move(90, 190)
         
 
         # Defining Object Names
@@ -59,6 +66,8 @@ class Capito(QWidget):
         self.time_label.setObjectName("time_label")
         self.time_box.setObjectName("time_box")
         self.toggle_button.setObjectName("toggle_button")
+        self.paid.setObjectName("paid")
+        self.received.setObjectName("received")
 
 
         # Setting style.qss file as the style sheet of this window

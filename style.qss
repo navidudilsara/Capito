@@ -70,3 +70,14 @@ QWidget {
     border-radius: 5px;
 }
 
+#paid {
+    color: rgb(216, 62, 62);
+    font-size: 15px;
+    font-weight: bold;
+}
+
+#received {
+    color: rgb(45, 194, 45);
+    font-size: 15px;
+    font-weight: bold;
+}
