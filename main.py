@@ -1,7 +1,7 @@
 import sys
-from PyQt5.QtWidgets import QApplication, QWidget, QFrame, QLabel, QLineEdit, QPushButton, QRadioButton, QHBoxLayout, QVBoxLayout, QComboBox
+from PyQt5.QtWidgets import QApplication, QWidget, QFrame, QLabel, QLineEdit,QTextEdit, QPushButton, QRadioButton, QHBoxLayout, QVBoxLayout, QComboBox
 from PyQt5.QtCore import Qt
-from PyQt5.QtGui import QFont, QFontDatabase, QIcon
+from PyQt5.QtGui import QFont, QFontDatabase, QIcon, QPalette, QColor, QCursor, QPixmap
 
 class Capito(QWidget):
 
@@ -11,6 +11,17 @@ class Capito(QWidget):
         self.setWindowTitle("Capito")
         self.setWindowIcon(QIcon("money.png"))
         self.setFixedSize(569, 635)
+
+        # Cursors
+        cursor = QPixmap("cursors/Normal Select.png")
+        cursor = cursor.scaled(40, 40)
+        link_cursor = QPixmap("cursors/Link Select.png")
+        link_cursor = link_cursor.scaled(40, 40)
+        type_cursor = QPixmap("cursors/Text Select.png")
+        type_cursor = type_cursor.scaled(40, 40)
+
+
+        self.setCursor(QCursor(cursor))
 
 
         # Balance showing panel
@@ -35,24 +46,38 @@ class Capito(QWidget):
         self.amount_label.move(28, y + 8)
         self.amount_box = QLineEdit(self)
         self.amount_box.move(83, y)
+        self.amount_box.setCursor(QCursor(type_cursor))
         self.date_label = QLabel("Date", self)
         self.date_label.move(200, y + 8)
         self.date_box = QLineEdit(self)
         self.date_box.move(234, y)
+        self.date_box.setCursor(QCursor(type_cursor))
         self.time_label = QLabel("Time", self)
         self.time_label.move(370, y + 8)
         self.time_box = QLineEdit(self)
         self.time_box.move(405, y)
+        self.time_box.setCursor(QCursor(type_cursor))
         self.toggle_button = QPushButton("AM", self)
         self.toggle_button.move(516, y + 4)
         self.toggle_button.setFixedSize(33, 20)
         self.toggle_button.clicked.connect(self.toggle_between)
+        self.toggle_button.setCursor(Qt.PointingHandCursor)
 
 
         self.paid = QRadioButton("Paid", self)
-        self.paid.move(28, 190)
+        self.paid.move(28, 185)
+        self.paid.setCursor(QCursor(link_cursor))
         self.received = QRadioButton("Received", self)
-        self.received.move(90, 190)
+        self.received.move(90, 185)
+        self.received.setCursor(QCursor(link_cursor))
+
+        self.description_label = QLabel("Description (optional)", self)
+        self.description_label.move(28, 235)
+        self.description_box = QTextEdit(self)
+        self.description_box.move(28, 255)
+        self.description_box.setFixedSize(521, 82)
+        self.description_box.setPlaceholderText("max 100 characters")
+
         
 
         # Defining Object Names
@@ -68,6 +93,8 @@ class Capito(QWidget):
         self.toggle_button.setObjectName("toggle_button")
         self.paid.setObjectName("paid")
         self.received.setObjectName("received")
+        self.description_label.setObjectName("description_label")
+        self.description_box.setObjectName("description_box")
 
 
         # Setting style.qss file as the style sheet of this window

@@ -81,3 +81,24 @@ QWidget {
     font-size: 15px;
     font-weight: bold;
 }
+
+#description_label {
+    color: rgb(199, 209, 202);
+    font-size: 14px;
+}
+
+#description_box {
+    border: 1px solid rgba(202, 197, 187, 0.678);
+    border-radius: 5px;
+    padding: 2px;
+    padding-top: 7px;
+    padding-left: 5px;
+}
+
+QLineEdit {
+    color: white;
+}
+
+QTextEdit {
+    color: white;
+}
