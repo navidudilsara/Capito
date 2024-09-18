@@ -61,7 +61,8 @@ class Capito(QWidget):
         self.toggle_button.move(516, y + 4)
         self.toggle_button.setFixedSize(33, 20)
         self.toggle_button.clicked.connect(self.toggle_between)
-        self.toggle_button.setCursor(Qt.PointingHandCursor)
+        self.toggle_button.setCursor(QCursor(link_cursor))
+
 
 
         self.paid = QRadioButton("Paid", self)
@@ -75,8 +76,10 @@ class Capito(QWidget):
         self.description_label.move(28, 235)
         self.description_box = QTextEdit(self)
         self.description_box.move(28, 255)
+        self.description_box.setCursor(QCursor(type_cursor))
         self.description_box.setFixedSize(521, 82)
         self.description_box.setPlaceholderText("max 100 characters")
+    
 
         
 

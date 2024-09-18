@@ -1,28 +1,22 @@
-import sys
-from PyQt5.QtWidgets import QApplication, QWidget, QTextEdit, QVBoxLayout
-from PyQt5.QtGui import QPalette, QColor
+from PyQt5.QtWidgets import QApplication, QTextEdit, QWidget
+from PyQt5.QtGui import QCursor, QPixmap
 
-class MyWindow(QWidget):
+class TestApp(QWidget):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("QTextEdit Placeholder Example")
-        self.setFixedSize(600, 400)
+        self.setWindowTitle("Test App")
+        self.setGeometry(100, 100, 600, 400)
+        
+        # Create QTextEdit widget
+        self.text_edit = QTextEdit(self)
+        self.text_edit.setGeometry(50, 50, 500, 300)
+        
+        # Set custom cursor
+        cursor_pixmap = QPixmap("cursors/Text Select.png")
+        cursor_pixmap = cursor_pixmap.scaled(40, 40)
+        self.text_edit.setCursor(QCursor(cursor_pixmap))
 
-        layout = QVBoxLayout(self)
-        self.description_box = QTextEdit(self)
-        self.description_box.setPlaceholderText("max 100 characters")
-        self.description_box.setFixedSize(521, 82)
-
-        # Adjust placeholder text color using QPalette
-        palette = self.description_box.palette()
-        palette.setColor(QPalette.Disabled, QPalette.Text, QColor(255, 255, 255, 110))  # Adjust color here
-        self.description_box.setPalette(palette)
-
-        layout.addWidget(self.description_box)
-        self.setLayout(layout)
-
-if __name__ == "__main__":
-    app = QApplication(sys.argv)
-    window = MyWindow()
-    window.show()
-    sys.exit(app.exec_())
+app = QApplication([])
+window = TestApp()
+window.show()
+app.exec_()

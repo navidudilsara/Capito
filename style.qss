@@ -90,9 +90,7 @@ QWidget {
 #description_box {
     border: 1px solid rgba(202, 197, 187, 0.678);
     border-radius: 5px;
-    padding: 2px;
-    padding-top: 7px;
-    padding-left: 5px;
+    padding: 5px;
 }
 
 QLineEdit {
