@@ -76,7 +76,7 @@ class Capito(QWidget):
         self.description_label.move(28, 235)
         self.description_box = QTextEdit(self)
         self.description_box.move(28, 255)
-        self.description_box.setCursor(QCursor(type_cursor))
+        self.description_box.viewport().setCursor(QCursor(type_cursor))
         self.description_box.setFixedSize(521, 82)
         self.description_box.setPlaceholderText("max 100 characters")
     

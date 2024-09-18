@@ -1,22 +1,28 @@
-from PyQt5.QtWidgets import QApplication, QTextEdit, QWidget
+from PyQt5.QtWidgets import QApplication, QWidget, QTextEdit, QLineEdit
 from PyQt5.QtGui import QCursor, QPixmap
 
-class TestApp(QWidget):
+class MyApp(QWidget):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Test App")
-        self.setGeometry(100, 100, 600, 400)
+        self.setWindowTitle("My Application")
+        self.setGeometry(100, 100, 400, 300)
         
         # Create QTextEdit widget
         self.text_edit = QTextEdit(self)
-        self.text_edit.setGeometry(50, 50, 500, 300)
+        self.text_edit.setGeometry(50, 50, 300, 150)
         
-        # Set custom cursor
+        # Load custom cursor
         cursor_pixmap = QPixmap("cursors/Text Select.png")
         cursor_pixmap = cursor_pixmap.scaled(40, 40)
-        self.text_edit.setCursor(QCursor(cursor_pixmap))
+        custom_cursor = QCursor(cursor_pixmap)
+        
+        # Set cursor for QTextEdit
+        self.text_edit.setCursor(custom_cursor)
+        
+        # Set cursor for the QTextEdit's internal viewport
+        self.text_edit.viewport().setCursor(custom_cursor)
 
 app = QApplication([])
-window = TestApp()
+window = MyApp()
 window.show()
 app.exec_()
