@@ -14,11 +14,11 @@ class Capito(QWidget):
 
         # Cursors
         cursor = QPixmap("cursors/Normal Select.png")
-        cursor = cursor.scaled(40, 40)
+        cursor = cursor.scaled(35, 35)
         link_cursor = QPixmap("cursors/Link Select.png")
-        link_cursor = link_cursor.scaled(40, 40)
+        link_cursor = link_cursor.scaled(35, 35)
         type_cursor = QPixmap("cursors/Text Select.png")
-        type_cursor = type_cursor.scaled(40, 40)
+        type_cursor = type_cursor.scaled(35, 35)
 
 
         self.setCursor(QCursor(cursor))
@@ -58,8 +58,7 @@ class Capito(QWidget):
         self.time_box.move(405, y)
         self.time_box.setCursor(QCursor(type_cursor))
         self.toggle_button = QPushButton("AM", self)
-        self.toggle_button.move(516, y + 4)
-        self.toggle_button.setFixedSize(33, 20)
+        self.toggle_button.setGeometry(516, 146, 33, 20)
         self.toggle_button.clicked.connect(self.toggle_between)
         self.toggle_button.setCursor(QCursor(link_cursor))
 
@@ -79,8 +78,14 @@ class Capito(QWidget):
         self.description_box.viewport().setCursor(QCursor(type_cursor))
         self.description_box.setFixedSize(521, 82)
         self.description_box.setPlaceholderText("max 100 characters")
-    
 
+        self.save_button = QPushButton("Save", self)
+        self.save_button.move(29, 348)
+        self.save_button.setCursor(QCursor(link_cursor))
+
+        self.manual_edit = QLabel("Set balance without a transaction", self)
+        self.manual_edit.move(100, 360)
+        self.manual_edit.setCursor(QCursor(link_cursor))
         
 
         # Defining Object Names
@@ -98,7 +103,8 @@ class Capito(QWidget):
         self.received.setObjectName("received")
         self.description_label.setObjectName("description_label")
         self.description_box.setObjectName("description_box")
-
+        self.save_button.setObjectName("save_button")
+        self.manual_edit.setObjectName("manual_edit")
 
         # Setting style.qss file as the style sheet of this window
         with open("style.qss", "r") as file:
