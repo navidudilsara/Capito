@@ -1,7 +1,8 @@
 import sys
-from PyQt5.QtWidgets import QApplication, QWidget, QFrame, QLabel, QLineEdit,QTextEdit, QPushButton, QRadioButton, QHBoxLayout, QVBoxLayout, QComboBox
+from PyQt5.QtWidgets import QApplication, QWidget, QFrame, QLabel, QLineEdit,QTextEdit, QPushButton, QRadioButton, QHBoxLayout, QVBoxLayout, QComboBox, QDateEdit, QCalendarWidget
 from PyQt5.QtCore import Qt
-from PyQt5.QtGui import QFont, QFontDatabase, QIcon, QPalette, QColor, QCursor, QPixmap
+from PyQt5.QtGui import QFont, QFontDatabase, QIcon, QPalette, QColor, QCursor, QPixmap, QIntValidator
+from functions import empty
 
 class Capito(QWidget):
 
@@ -47,16 +48,22 @@ class Capito(QWidget):
         self.amount_box = QLineEdit(self)
         self.amount_box.move(83, y)
         self.amount_box.setCursor(QCursor(type_cursor))
+        self.amount_box.setValidator(QIntValidator())
+
         self.date_label = QLabel("Date", self)
         self.date_label.move(200, y + 8)
-        self.date_box = QLineEdit(self)
+        self.date_box = QDateEdit(self)
+        self.date_box.setDisplayFormat("yyyy-MM-dd")
+        self.date_box.setCalendarPopup(True)
         self.date_box.move(234, y)
         self.date_box.setCursor(QCursor(type_cursor))
+
         self.time_label = QLabel("Time", self)
         self.time_label.move(370, y + 8)
         self.time_box = QLineEdit(self)
         self.time_box.move(405, y)
         self.time_box.setCursor(QCursor(type_cursor))
+
         self.toggle_button = QPushButton("AM", self)
         self.toggle_button.setGeometry(516, 146, 33, 20)
         self.toggle_button.clicked.connect(self.toggle_between)

@@ -1,60 +1,50 @@
-from PyQt5.QtWidgets import QApplication, QLabel, QPushButton, QVBoxLayout, QWidget, QStackedWidget, QHBoxLayout
+from PyQt5.QtWidgets import QApplication, QWidget, QVBoxLayout, QDateEdit
+from PyQt5.QtCore import Qt
 
-class MoneyManagementApp(QWidget):
+class DateEditExample(QWidget):
     def __init__(self):
         super().__init__()
-        self.initUI()
 
-    def initUI(self):
-        # Create a QStackedWidget to manage different pages
-        self.stack = QStackedWidget()
+        self.setWindowTitle("Styled DateEdit Example")
+        self.setFixedSize(300, 200)
 
-        # Create the "main" page with the button
-        main_page = QWidget()
-        main_layout = QVBoxLayout()
+        layout = QVBoxLayout(self)
 
-        balance_label = QLabel('Current Balance: Rs. 10,000', self)
-        manual_adjust_button = QPushButton('Adjust balance manually', self)
-        manual_adjust_button.clicked.connect(self.open_manual_adjust_page)
+        # Create QDateEdit
+        self.date_edit = QDateEdit(self)
+        self.date_edit.setDisplayFormat("yyyy-MM-dd")
+        self.date_edit.setCalendarPopup(True)
 
-        main_layout.addWidget(balance_label)
-        main_layout.addWidget(manual_adjust_button)
-        main_page.setLayout(main_layout)
+        # Set styles
+        self.date_edit.setStyleSheet("""
+            QDateEdit {
+                background-color: #3B3B3B; /* Change this color for DateEdit background */
+                color: white; /* Text color */
+                border: 2px solid #677941; /* Border color */
+                border-radius: 10px; /* Rounded corners */
+                padding: 5px; /* Padding inside the widget */
+            }
+            QCalendarWidget {
+                background-color: white; /* Change this color for Calendar background */
+                color: black; /* Calendar text color */
+            }
+            QCalendarWidget QToolButton {
+                background-color: #4A4A4A; /* Tool button background */
+                color: white; /* Tool button text color */
+                border: none; /* No border */
+            }
+            QCalendarWidget QToolButton:hover {
+                background-color: #677941; /* Hover color */
+            }
+            QCalendarWidget QToolButton:pressed {
+                background-color: #3E3E3E; /* Pressed color */
+            }
+        """)
 
-        # Create the "manual balance adjustment" page
-        adjust_page = QWidget()
-        adjust_layout = QVBoxLayout()
+        layout.addWidget(self.date_edit)
 
-        back_button = QPushButton('← Back', self)  # Back button to return to the main page
-        back_button.clicked.connect(self.go_back)
-
-        adjust_label = QLabel('Adjust Balance Page', self)
-        adjust_layout.addWidget(back_button)
-        adjust_layout.addWidget(adjust_label)
-        adjust_page.setLayout(adjust_layout)
-
-        # Add pages to the stack
-        self.stack.addWidget(main_page)
-        self.stack.addWidget(adjust_page)
-
-        # Set up the layout for the main window
-        main_window_layout = QVBoxLayout()
-        main_window_layout.addWidget(self.stack)
-        self.setLayout(main_window_layout)
-
-        # Show the first (main) page
-        self.stack.setCurrentIndex(0)
-
-    def open_manual_adjust_page(self):
-        # Switch to the manual balance adjustment page
-        self.stack.setCurrentIndex(1)
-
-    def go_back(self):
-        # Switch back to the main page
-        self.stack.setCurrentIndex(0)
-
-if __name__ == '__main__':
+if __name__ == "__main__":
     app = QApplication([])
-    window = MoneyManagementApp()
+    window = DateEditExample()
     window.show()
     app.exec_()

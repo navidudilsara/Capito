@@ -41,6 +41,7 @@ QWidget {
 }
 
 #amount_box {
+    color: white;
     border: 2px solid rgb(129, 126, 122);
     border-radius: 7px;
     width: 90px;
@@ -48,13 +49,16 @@ QWidget {
 }
 
 #date_box {
+    color: rgb(32, 250, 105);
+    font-weight: 500;
     border: 2px solid rgb(129, 126, 122);
     border-radius: 7px;
-    width: 110px;
+    width: 100px;
     padding: 3px;
 }
 
 #time_box {
+    color: rgb(167, 219, 243);
     border: 2px solid rgb(129, 126, 122);
     border-radius: 7px;
     width: 97px;
@@ -128,3 +132,25 @@ QTextEdit {
     border: 1px solid transparent;
     border-radius: 15px;
 }
+
+QCalendarWidget QWidget {
+    background-color: white;
+}
+
+QCalendarWidget QToolButton {
+    background-color: lightgrey;
+    color: black;
+}
+
+QCalendarWidget QToolButton:hover {
+    color: green;
+}
+
+
+
+
+
+
+
+
+
