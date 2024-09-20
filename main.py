@@ -86,6 +86,12 @@ class Capito(QWidget):
         self.manual_edit = QLabel("Set balance without a transaction", self)
         self.manual_edit.move(100, 360)
         self.manual_edit.setCursor(QCursor(link_cursor))
+
+        self.transaction_label = QLabel("Recent Transactions:", self)
+        self.transaction_label.move(28, 400)
+        self.transaction_box = QFrame(self)
+        self.transaction_box.setGeometry(21, 424, 525, 198)
+        
         
 
         # Defining Object Names
@@ -105,6 +111,8 @@ class Capito(QWidget):
         self.description_box.setObjectName("description_box")
         self.save_button.setObjectName("save_button")
         self.manual_edit.setObjectName("manual_edit")
+        self.transaction_label.setObjectName("transaction_label")
+        self.transaction_box.setObjectName("transaction_box")
 
         # Setting style.qss file as the style sheet of this window
         with open("style.qss", "r") as file:

@@ -117,3 +117,14 @@ QTextEdit {
     background: none;
     font-weight: 400;
 }
+
+#transaction_label {
+    color: white;
+    font-size: 14px;
+}
+
+#transaction_box {
+    background-color: #322222;
+    border: 1px solid transparent;
+    border-radius: 15px;
+}
