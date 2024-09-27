@@ -146,9 +146,6 @@ class Capito(QWidget):
         self.transaction_box.setText(log)
 
         
-
-
-
     def toggle_between(self):
         if self.toggle_button.text() == "AM":
             self.toggle_button.setText("PM")
@@ -177,6 +174,9 @@ class Capito(QWidget):
         if self.time_box.text():
             time = self.time_box.text()
 
+        if self.toggle_button.text():
+            am_or_pm = self.toggle_button.text().lower()
+
         if self.paid.isChecked():
             payment_sign = "+"
         
@@ -186,13 +186,14 @@ class Capito(QWidget):
         if self.description_box.toPlainText():
             description = self.description_box.toPlainText()
 
-        record = f"{payment_sign} Rs. {amount} on {date} at {time}\n{description}\n"
+        record = f"{payment_sign} Rs. {amount} on {date} at {time}{am_or_pm}\n{description}\n"
 
         with open("log.txt", "a") as log:
             log.write(record)
 
         self.amount_box.clear()
         self.time_box.clear()
+        self.toggle_button.setText("AM")
         self.paid.setChecked(False)
         self.received.setChecked(False)
         self.description_box.clear()
