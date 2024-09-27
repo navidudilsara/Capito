@@ -1,6 +1,8 @@
 {
     "cSpell.words": [
         "Capito",
+        "roboto",
         "subcontrol"
-    ]
+    ],
+    "python.REPL.enableREPLSmartSend": false
 }

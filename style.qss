@@ -41,7 +41,8 @@ QWidget {
 }
 
 #amount_box {
-    color: white;
+    color: rgb(150, 255, 150);
+    font-weight: 500;
     border: 2px solid rgb(129, 126, 122);
     border-radius: 7px;
     width: 90px;
@@ -49,7 +50,7 @@ QWidget {
 }
 
 #date_box {
-    color: rgb(32, 250, 105);
+    color: rgb(150, 255, 150);
     font-weight: 500;
     border: 2px solid rgb(129, 126, 122);
     border-radius: 7px;
@@ -58,7 +59,8 @@ QWidget {
 }
 
 #time_box {
-    color: rgb(167, 219, 243);
+    color: rgb(150, 255, 150);
+    font-weight: 500;
     border: 2px solid rgb(129, 126, 122);
     border-radius: 7px;
     width: 97px;
@@ -128,9 +130,18 @@ QTextEdit {
 }
 
 #transaction_box {
+    color: rgb(31, 200, 230);
+    font-weight: 500;
+    font-size: 15px;
     background-color: #322222;
     border: 1px solid transparent;
     border-radius: 15px;
+    padding: 10px 6px 10px 6px;
+}
+
+#transaction_scroll {
+    border: 1px solid transparent;
+    border-radius: 2px;
 }
 
 QCalendarWidget QWidget {
