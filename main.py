@@ -1,5 +1,5 @@
 import sys
-from PyQt5.QtWidgets import QApplication, QWidget, QFrame, QLabel, QLineEdit, QTextEdit, QScrollArea, QPushButton, QRadioButton, QButtonGroup, QHBoxLayout, QVBoxLayout, QComboBox, QDateEdit, QCalendarWidget
+from PyQt5.QtWidgets import QApplication, QWidget, QFrame, QLabel, QLineEdit, QTextEdit, QScrollArea, QPushButton, QRadioButton, QButtonGroup, QHBoxLayout, QVBoxLayout, QComboBox, QDateEdit, QCalendarWidget, QMessageBox
 from PyQt5.QtCore import Qt, QDate
 from PyQt5.QtGui import QFont, QFontDatabase, QIcon, QPalette, QColor, QCursor, QPixmap, QIntValidator
 
@@ -34,7 +34,7 @@ class Capito(QWidget):
 
         self.current_balance_txt = QLabel("Current Balance:", self.balance_panel)
 
-        self.balance = 100000
+        self.balance = 0
         self.balance_txt = QLabel(f"Rs. {self.balance:,}", self.balance_panel)
 
         self.balance_panel_x.addWidget(self.current_balance_txt)
@@ -80,6 +80,9 @@ class Capito(QWidget):
         self.received = QRadioButton("Received", self)
         self.received.move(90, 185)
         self.received.setCursor(QCursor(link_cursor))
+        self.update_radio = QRadioButton("Update", self)
+        self.update_radio.move(180, 185)
+        self.update_radio.setCursor(QCursor(link_cursor))
 
 
         self.description_label = QLabel("Description (optional)", self)
@@ -125,6 +128,7 @@ class Capito(QWidget):
         self.toggle_button.setObjectName("toggle_button")
         self.paid.setObjectName("paid")
         self.received.setObjectName("received")
+        self.update_radio.setObjectName("update_radio")
         self.description_label.setObjectName("description_label")
         self.description_box.setObjectName("description_box")
         self.save_button.setObjectName("save_button")
@@ -138,7 +142,32 @@ class Capito(QWidget):
         with open("style.qss", "r") as file:
             self.setStyleSheet(file.read())
 
+        self.current_balance()
         self.update_transaction_box()
+
+
+    def current_balance(self):
+
+        amount = 0
+        with open("log.txt", "r") as log:
+            for line in log:
+
+                if line.startswith("+"):
+                    amount += int(line.split("Rs. ")[1].split(" ")[0].replace(",", ""))
+                elif line.startswith("(-)"):
+                    amount -= int(line.split("Rs. ")[1].split(" ")[0].replace(",", ""))
+                elif line.startswith("[UPDATED]"):
+                    amount = int(line.split("Rs. ")[1].split(" ")[0].replace(",", ""))
+        
+        if amount < 0:
+            amount = 0
+        
+        self.balance = amount
+        self.balance_txt.setText(f"Rs. {self.balance:,}")
+
+
+
+
 
     
     def update_transaction_box(self):
@@ -151,11 +180,11 @@ class Capito(QWidget):
 
         for lines in log:
             if lines.startswith("+"):
-                colored_log.append(f'<span style="color:rgb(75, 171, 56, 200);">{lines.strip()}</span><br>')
+                colored_log.append(f'<span style="color:rgb(45, 194, 45);">{lines.strip()}</span><br>')
             elif lines.startswith("(-)"):
-                colored_log.append(f'<span style="color:rgb(204, 75, 75);">{lines.strip()}</span><br>')
-            else:
-                colored_log.append(f'{lines}<br>')
+                colored_log.append(f'<span style="color:rgb(216, 62, 62);">{lines.strip()}</span><br>')
+            elif lines.startswith("[UPDATED]"):
+                colored_log.append(f'<span style="color:rgb(31, 200, 230);>{lines.strip()}</span><br>')
             
         reversed_colored_log = "".join(colored_log)
 
@@ -176,43 +205,53 @@ class Capito(QWidget):
         pass
 
     def save(self):
-        payment_sign = "N/A"
-        amount = "N/A"
-        date = "N/A"
-        time = ""
-        description = "N/A"
+        if (self.paid.isChecked() or self.received.isChecked() or self.update_radio.isChecked()):
+            payment_sign = ""
+            amount = "N/A"
+            date = "N/A"
+            time = ""
+            description = ""
 
 
-        if self.amount_box.text():
-            amount = int(self.amount_box.text())
-            amount = str(f"{amount:,}")
+            if self.amount_box.text():
+                amount = int(self.amount_box.text())
+                amount = str(f"{amount:,}")
+            
+            if self.date_box.date().isValid():
+                date = self.date_box.date().toString("yyyy-MM-dd")
+
+            if self.time_box.text() != "":
+                time = " at " + self.time_box.text() + self.toggle_button.text().lower()
+
+            if self.paid.isChecked():
+                payment_sign = "(-)"
+            elif self.received.isChecked():
+                payment_sign = "+"
+            elif self.update_radio.isChecked():
+                payment_sign = "[UPDATED]"
+
+            if self.description_box.toPlainText():
+                description = " || ", self.description_box.toPlainText()
+
+            record = f'{payment_sign} Rs. {amount} on {date}{time}{description}\n'
+
+            with open("log.txt", "a") as log:
+                log.write(record)
+
+            self.amount_box.clear()
+            self.time_box.clear()
+            self.toggle_button.setText("AM")
+            self.description_box.clear()
+
+            self.update_transaction_box()
+            self.current_balance()
         
-        if self.date_box.date().isValid():
-            date = self.date_box.date().toString("yyyy-MM-dd")
+        else:
+            warning = QMessageBox(self)
+            warning.setWindowTitle("Selection Required")
+            warning.setText("Please select either 'Paid', 'Received' or 'Update'")
+            warning.exec_()
 
-        if self.time_box.text() != "":
-            time = " at " + self.time_box.text() + self.toggle_button.text().lower()
-
-        if self.paid.isChecked():
-            payment_sign = "(-)"
-        
-        elif self.received.isChecked():
-            payment_sign = "+"
-
-        if self.description_box.toPlainText():
-            description = self.description_box.toPlainText()
-
-        record = f'{payment_sign} Rs. {amount} on {date}{time} || {description}\n'
-
-        with open("log.txt", "a") as log:
-            log.write(record)
-
-        self.amount_box.clear()
-        self.time_box.clear()
-        self.toggle_button.setText("AM")
-        self.description_box.clear()
-        
-        self.update_transaction_box()
 
     
 

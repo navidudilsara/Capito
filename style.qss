@@ -87,6 +87,12 @@ QWidget {
     font-weight: bold;
 }
 
+#update_radio {
+    color: rgb(31, 200, 230);
+    font-size: 15px;
+    font-weight: bold;
+}
+
 #description_label {
     color: rgb(199, 209, 202);
     font-size: 14px;
@@ -156,6 +162,15 @@ QCalendarWidget QToolButton {
 QCalendarWidget QToolButton:hover {
     color: green;
 }
+
+QMessageBox QLabel {
+    color: white;
+}
+
+QMessageBox QPushButton {
+    color: white;
+}
+
 
 
 
