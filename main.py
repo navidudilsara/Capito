@@ -63,7 +63,7 @@ class Capito(QWidget):
         self.time_label.move(370, y + 8)
         self.time_box = QLineEdit(self)
         self.time_box.setPlaceholderText("HH:mm")
-        #self.time_box.textChanged.connect(self.time_format)
+        self.time_box.setInputMask("00:00;_")
         self.time_box.move(405, y)
         self.time_box.setCursor(QCursor(type_cursor))
 
@@ -98,10 +98,6 @@ class Capito(QWidget):
         self.save_button.move(29, 348)
         self.save_button.setCursor(QCursor(link_cursor))
 
-        self.manual_edit = QLabel("Set balance without a transaction", self)
-        self.manual_edit.move(100, 360)
-        self.manual_edit.setCursor(QCursor(link_cursor))
-
         self.transaction_label = QLabel("Recent Transactions:", self)
         self.transaction_label.move(28, 400)
         self.transaction_scroll = QScrollArea(self)
@@ -132,7 +128,6 @@ class Capito(QWidget):
         self.description_label.setObjectName("description_label")
         self.description_box.setObjectName("description_box")
         self.save_button.setObjectName("save_button")
-        self.manual_edit.setObjectName("manual_edit")
         self.transaction_label.setObjectName("transaction_label")
         self.transaction_box.setObjectName("transaction_box")
         self.transaction_scroll.setObjectName("transaction_scroll")
@@ -166,9 +161,6 @@ class Capito(QWidget):
         self.balance_txt.setText(f"Rs. {self.balance:,}")
 
 
-
-
-
     
     def update_transaction_box(self):
         with open("log.txt", "r") as file:
@@ -184,7 +176,7 @@ class Capito(QWidget):
             elif lines.startswith("(-)"):
                 colored_log.append(f'<span style="color:rgb(216, 62, 62);">{lines.strip()}</span><br>')
             elif lines.startswith("[UPDATED]"):
-                colored_log.append(f'<span style="color:rgb(31, 200, 230);>{lines.strip()}</span><br>')
+                colored_log.append(f'<span style="color:rgb(31, 200, 230);">{lines.strip()}</span><br>')
             
         reversed_colored_log = "".join(colored_log)
 
@@ -201,56 +193,81 @@ class Capito(QWidget):
             self.toggle_button.setText("AM")
 
 
-    def time_format(self):
-        pass
 
     def save(self):
-        if (self.paid.isChecked() or self.received.isChecked() or self.update_radio.isChecked()):
-            payment_sign = ""
-            amount = "N/A"
-            date = "N/A"
-            time = ""
-            description = ""
-
-
-            if self.amount_box.text():
-                amount = int(self.amount_box.text())
-                amount = str(f"{amount:,}")
-            
-            if self.date_box.date().isValid():
-                date = self.date_box.date().toString("yyyy-MM-dd")
-
-            if self.time_box.text() != "":
-                time = " at " + self.time_box.text() + self.toggle_button.text().lower()
-
-            if self.paid.isChecked():
-                payment_sign = "(-)"
-            elif self.received.isChecked():
-                payment_sign = "+"
-            elif self.update_radio.isChecked():
-                payment_sign = "[UPDATED]"
-
-            if self.description_box.toPlainText():
-                description = " || ", self.description_box.toPlainText()
-
-            record = f'{payment_sign} Rs. {amount} on {date}{time}{description}\n'
-
-            with open("log.txt", "a") as log:
-                log.write(record)
-
-            self.amount_box.clear()
-            self.time_box.clear()
-            self.toggle_button.setText("AM")
-            self.description_box.clear()
-
-            self.update_transaction_box()
-            self.current_balance()
+        if self.amount_box.text() == "":
+            warning = QMessageBox(self)
+            warning.setWindowTitle("Amount Required")
+            warning.setText("Fill the AMOUNT field")
+            warning.exec_()
+            return
         
+        time = self.time_box.text().split(":")
+        hour = int(time[0])
+        minutes = int(time[1])
+        
+        if self.time_box.text() == ":" or not(len(self.time_box.text()) < 5 or 0 <= minutes <= 59 and 0 <= hour <= 24):
+            time_warning = QMessageBox()
+            time_warning.setWindowTitle("Time error")
+            time_warning.setText("Please enter valid time")
+            time_warning.exec_()
+            return
         else:
+            if hour > 12:
+                hour -= 12
+                self.toggle_button.setText("PM")
+            elif hour == 00:
+                hour = 12
+                self.toggle_button.setText("AM")
+            
+            time = " at " + f"{hour:02}:{minutes:02}" + self.toggle_button.text().lower()
+         
+
+        if not (self.paid.isChecked() or self.received.isChecked() or self.update_radio.isChecked()):
             warning = QMessageBox(self)
             warning.setWindowTitle("Selection Required")
             warning.setText("Please select either 'Paid', 'Received' or 'Update'")
             warning.exec_()
+            return
+        
+        payment_sign = ""
+        amount = "N/A"
+        date = "N/A"
+        description = ""
+
+        if self.amount_box.text():
+            amount = int(self.amount_box.text())
+            amount = str(f"{amount:,}")
+            
+        if self.date_box.date().isValid():
+            date = self.date_box.date().toString("yyyy-MM-dd")  
+
+                    
+
+        if self.paid.isChecked():
+            payment_sign = "(-)"
+        elif self.received.isChecked():
+            payment_sign = "+"
+        elif self.update_radio.isChecked():
+            payment_sign = "[UPDATED]"
+
+        if self.description_box.toPlainText():
+            description = " || " + self.description_box.toPlainText()
+
+        record = f'{payment_sign} Rs. {amount} on {date}{time}{description}\n'
+
+        with open("log.txt", "a") as log:
+            log.write(record)
+
+        self.amount_box.clear()
+        self.time_box.clear()
+        self.toggle_button.setText("AM")
+        self.description_box.clear()
+
+        self.update_transaction_box()
+        self.current_balance()
+            
+            
 
 
     

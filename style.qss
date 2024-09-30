@@ -163,6 +163,7 @@ QCalendarWidget QToolButton:hover {
     color: green;
 }
 
+
 QMessageBox QLabel {
     color: white;
 }
@@ -170,6 +171,7 @@ QMessageBox QLabel {
 QMessageBox QPushButton {
     color: white;
 }
+
 
 
 
