@@ -80,9 +80,7 @@ class Capito(QWidget):
         self.received = QRadioButton("Received", self)
         self.received.move(90, 185)
         self.received.setCursor(QCursor(link_cursor))
-        self.paid_received_group = QButtonGroup()
-        self.paid_received_group.addButton(self.paid)
-        self.paid_received_group.addButton(self.received)
+
 
         self.description_label = QLabel("Description (optional)", self)
         self.description_label.move(28, 235)
@@ -90,7 +88,7 @@ class Capito(QWidget):
         self.description_box.move(28, 255)
         self.description_box.viewport().setCursor(QCursor(type_cursor))
         self.description_box.setFixedSize(521, 82)
-        self.description_box.setPlaceholderText("max 100 characters")
+        self.description_box.setPlaceholderText("max 50 characters")
 
         self.save_button = QPushButton("Save", self)
         self.save_button.clicked.connect(self.save)
@@ -140,10 +138,31 @@ class Capito(QWidget):
         with open("style.qss", "r") as file:
             self.setStyleSheet(file.read())
 
-        with open("log.txt", "r") as file:
-            log = file.read()
+        self.update_transaction_box()
 
-        self.transaction_box.setText(log)
+    
+    def update_transaction_box(self):
+        with open("log.txt", "r") as file:
+            log = file.readlines()
+
+        log.reverse()
+
+        colored_log = []
+
+        for lines in log:
+            if lines.startswith("+"):
+                colored_log.append(f'<span style="color:rgb(75, 171, 56, 200);">{lines.strip()}</span><br>')
+            elif lines.startswith("(-)"):
+                colored_log.append(f'<span style="color:rgb(204, 75, 75);">{lines.strip()}</span><br>')
+            else:
+                colored_log.append(f'{lines}<br>')
+            
+        reversed_colored_log = "".join(colored_log)
+
+        self.transaction_box.setTextFormat(Qt.RichText)
+        self.transaction_box.setText(reversed_colored_log)
+
+        
 
         
     def toggle_between(self):
@@ -160,7 +179,7 @@ class Capito(QWidget):
         payment_sign = "N/A"
         amount = "N/A"
         date = "N/A"
-        time = "N/A"
+        time = ""
         description = "N/A"
 
 
@@ -171,22 +190,19 @@ class Capito(QWidget):
         if self.date_box.date().isValid():
             date = self.date_box.date().toString("yyyy-MM-dd")
 
-        if self.time_box.text():
-            time = self.time_box.text()
-
-        if self.toggle_button.text():
-            am_or_pm = self.toggle_button.text().lower()
+        if self.time_box.text() != "":
+            time = " at " + self.time_box.text() + self.toggle_button.text().lower()
 
         if self.paid.isChecked():
-            payment_sign = "+"
-        
-        else:
             payment_sign = "(-)"
+        
+        elif self.received.isChecked():
+            payment_sign = "+"
 
         if self.description_box.toPlainText():
             description = self.description_box.toPlainText()
 
-        record = f"{payment_sign} Rs. {amount} on {date} at {time}{am_or_pm}\n{description}\n"
+        record = f'{payment_sign} Rs. {amount} on {date}{time} || {description}\n'
 
         with open("log.txt", "a") as log:
             log.write(record)
@@ -194,9 +210,9 @@ class Capito(QWidget):
         self.amount_box.clear()
         self.time_box.clear()
         self.toggle_button.setText("AM")
-        self.paid.setChecked(False)
-        self.received.setChecked(False)
         self.description_box.clear()
+        
+        self.update_transaction_box()
 
     
 

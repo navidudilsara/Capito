@@ -136,7 +136,7 @@ QTextEdit {
     background-color: #322222;
     border: 1px solid transparent;
     border-radius: 15px;
-    padding: 10px 6px 10px 6px;
+    padding: 8px 6px 8px 6px;
 }
 
 #transaction_scroll {

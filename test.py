@@ -1,9 +1,9 @@
 import sys
 from PyQt5.QtWidgets import (
-    QApplication, QWidget, QFrame, QLabel, QLineEdit, QTextEdit,
-    QScrollArea, QPushButton, QRadioButton, QButtonGroup, 
-    QHBoxLayout, QVBoxLayout, QComboBox, QDateEdit, 
-    QCalendarWidget
+    QApplication, QWidget, QFrame, QLabel, QLineEdit,
+    QTextEdit, QScrollArea, QPushButton, QRadioButton,
+    QButtonGroup, QHBoxLayout, QVBoxLayout, QComboBox,
+    QDateEdit, QCalendarWidget
 )
 from PyQt5.QtCore import Qt, QDate
 from PyQt5.QtGui import QFont, QFontDatabase, QIcon, QCursor, QPixmap, QIntValidator
@@ -21,6 +21,7 @@ class Capito(QWidget):
         cursor = QPixmap("cursors/Normal Select.png").scaled(35, 35)
         link_cursor = QPixmap("cursors/Link Select.png").scaled(35, 35)
         type_cursor = QPixmap("cursors/Text Select.png").scaled(35, 35)
+
         self.setCursor(QCursor(cursor))
 
         # Balance showing panel
@@ -31,36 +32,36 @@ class Capito(QWidget):
         self.balance_panel_x = QHBoxLayout(self.balance_panel)
 
         self.current_balance_txt = QLabel("Current Balance:", self.balance_panel)
+
         self.balance = 100000
         self.balance_txt = QLabel(f"Rs. {self.balance:,}", self.balance_panel)
 
         self.balance_panel_x.addWidget(self.current_balance_txt)
         self.balance_panel_x.addWidget(self.balance_txt)
 
-        # Top margin for inputs
-        input_y = 142
+        y = 142
 
         self.amount_label = QLabel("Amount", self)
-        self.amount_label.move(28, input_y + 8)
+        self.amount_label.move(28, y + 8)
         self.amount_box = QLineEdit(self)
-        self.amount_box.move(83, input_y)
+        self.amount_box.move(83, y)
         self.amount_box.setCursor(QCursor(type_cursor))
         self.amount_box.setValidator(QIntValidator())
 
         self.date_label = QLabel("Date", self)
-        self.date_label.move(200, input_y + 8)
+        self.date_label.move(200, y + 8)
         self.date_box = QDateEdit(self)
         self.date_box.setDisplayFormat("yyyy-MM-dd")
         self.date_box.setCalendarPopup(True)
         self.date_box.setDate(QDate.currentDate())
-        self.date_box.move(234, input_y)
+        self.date_box.move(234, y)
         self.date_box.setCursor(QCursor(type_cursor))
 
         self.time_label = QLabel("Time", self)
-        self.time_label.move(370, input_y + 8)
+        self.time_label.move(370, y + 8)
         self.time_box = QLineEdit(self)
         self.time_box.setPlaceholderText("HH:mm")
-        self.time_box.move(405, input_y)
+        self.time_box.move(405, y)
         self.time_box.setCursor(QCursor(type_cursor))
 
         self.toggle_button = QPushButton("AM", self)
@@ -77,6 +78,7 @@ class Capito(QWidget):
         self.paid_received_group = QButtonGroup()
         self.paid_received_group.addButton(self.paid)
         self.paid_received_group.addButton(self.received)
+        self.paid_received_group.setExclusive(True)
 
         self.description_label = QLabel("Description (optional)", self)
         self.description_label.move(28, 235)
@@ -84,7 +86,7 @@ class Capito(QWidget):
         self.description_box.move(28, 255)
         self.description_box.viewport().setCursor(QCursor(type_cursor))
         self.description_box.setFixedSize(521, 82)
-        self.description_box.setPlaceholderText("max 100 characters")
+        self.description_box.setPlaceholderText("max 50 characters")
 
         self.save_button = QPushButton("Save", self)
         self.save_button.clicked.connect(self.save)
@@ -95,26 +97,15 @@ class Capito(QWidget):
         self.manual_edit.move(100, 360)
         self.manual_edit.setCursor(QCursor(link_cursor))
 
-        # Transaction label
         self.transaction_label = QLabel("Recent Transactions:", self)
         self.transaction_label.move(28, 400)
-
-        # Transaction scroll area
         self.transaction_scroll = QScrollArea(self)
         self.transaction_scroll.setGeometry(21, 424, 525, 198)
         self.transaction_scroll.setWidgetResizable(True)
-        self.transaction_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)  # Hide vertical scrollbar
-
-        # Transaction box
         self.transaction_box = QLabel(self)
-        self.transaction_box.setAlignment(Qt.AlignLeft | Qt.AlignTop)  # Align to top left
-        self.transaction_box.setContentsMargins(0, 0, 0, 0)  # Remove margins
+        self.transaction_box.setGeometry(21, 424, 525, 198)
+        self.transaction_box.setAlignment(Qt.AlignLeft | Qt.AlignTop)
         self.transaction_scroll.setWidget(self.transaction_box)
-
-        with open("log.txt", "r") as file:
-            log = file.read()
-
-        self.transaction_box.setText(log)
 
         # Defining Object Names
         self.balance_panel.setObjectName("balance_panel")
@@ -142,9 +133,23 @@ class Capito(QWidget):
             self.setStyleSheet(file.read())
 
         with open("log.txt", "r") as file:
-            log = file.read()
+            log = file.readlines()
+            log.reverse()
 
-        self.transaction_box.setText(log)
+            colored_log = []
+
+            for lines in log:
+                if lines.startswith("+"):
+                    colored_log.append(f'<span style="color:#4bab38;">{lines.strip()}</span><br>')
+                elif lines.startswith("(-)"):
+                    colored_log.append(f'<span style="color:#ab3838;">{lines.strip()}</span><br>')
+                else:
+                    colored_log.append(lines)
+
+            reversed_colored_log = "".join(colored_log)
+
+            self.transaction_box.setTextFormat(Qt.RichText)
+            self.transaction_box.setText(reversed_colored_log)
 
     def toggle_between(self):
         if self.toggle_button.text() == "AM":
@@ -169,24 +174,32 @@ class Capito(QWidget):
         if self.time_box.text():
             time = self.time_box.text()
 
+        am_or_pm = self.toggle_button.text().lower()  # Fixed: moved out of the condition
+
         if self.paid.isChecked():
-            payment_sign = "+"
-        else:
             payment_sign = "(-)"
+        elif self.received.isChecked():
+            payment_sign = "+"
 
         if self.description_box.toPlainText():
             description = self.description_box.toPlainText()
 
-        record = f"{payment_sign} Rs. {amount} on {date} at {time}\n{description}\n"
+        record = f'{payment_sign} Rs. {amount} on {date} at {time} {am_or_pm} || {description}\n'
 
         with open("log.txt", "a") as log:
             log.write(record)
 
+        # Clear inputs
         self.amount_box.clear()
         self.time_box.clear()
+        self.toggle_button.setText("AM")
+
+        # Clear the button group selection
         self.paid.setChecked(False)
         self.received.setChecked(False)
+
         self.description_box.clear()
+
 
 capito = QApplication(sys.argv)
 
