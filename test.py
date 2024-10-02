@@ -1,17 +1,238 @@
-# Assume minutes is input as a string and needs to be converted to an integer
-input_minutes = "65"  # Example input (could be from a user)
-minutes = []
+import sys
+from PyQt5.QtWidgets import QApplication, QWidget, QSizePolicy, QFrame, QLabel, QLineEdit, QTextEdit, QScrollArea, QPushButton, QRadioButton, QButtonGroup, QHBoxLayout, QVBoxLayout, QComboBox, QDateEdit, QCalendarWidget, QMessageBox, QSpacerItem
+from PyQt5.QtCore import Qt, QDate, QSize
+from PyQt5.QtGui import QFont, QFontDatabase, QIcon, QPalette, QColor, QCursor, QPixmap, QIntValidator
 
-# Try to convert and validate minutes
-try:
-    minute_value = int(input_minutes)  # Convert to integer
-    if 0 <= minute_value <= 59:  # Check if within range
-        minutes.append(f"{minute_value:02}")  # Format to two digits and add to the list
-    else:
-        raise ValueError("Minutes must be between 0 and 59")
-except ValueError as e:
-    print(f"Invalid input for minutes: {e}")
-    minutes.append("00")  # Default to "00" if input is invalid
+class Capito(QWidget):
 
-# Output the result
-print("Formatted minutes:", minutes)  # Output: Formatted minutes: ['00'] if input is invalid
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Capito")
+        self.setWindowIcon(QIcon("money.png"))
+        self.setFixedSize(569, 635)
+
+        # Cursors
+        cursor = QPixmap("cursors/Normal Select.png")
+        cursor = cursor.scaled(35, 35)
+        link_cursor = QPixmap("cursors/Link Select.png")
+        link_cursor = link_cursor.scaled(35, 35)
+        type_cursor = QPixmap("cursors/Text Select.png")
+        type_cursor = type_cursor.scaled(35, 35)
+
+        self.setCursor(QCursor(cursor))
+
+        # Balance showing panel
+        self.balance_panel = QFrame(self)
+        self.balance_panel.setFrameShape(QFrame.StyledPanel)
+        self.balance_panel.setGeometry(22, 47, 323, 54)
+
+        self.balance_panel_x = QHBoxLayout(self.balance_panel)
+        self.balance_panel_x.setContentsMargins(0, 0, 0, 0)  # Remove margins
+        self.balance_panel_x.setSpacing(0)  # Remove spacing between widgets
+
+        self.current_balance_txt = QLabel("Current Balance:", self.balance_panel)
+        self.current_balance_txt.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
+        self.current_balance_txt.setMinimumSize(QSize(0, 0))
+        self.current_balance_txt.setAlignment(Qt.AlignVCenter | Qt.AlignLeft)
+
+        self.balance = 0
+        self.balance_txt = QLabel(f"Rs. {self.balance:,}", self.balance_panel)
+        self.balance_txt.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
+        self.balance_txt.setMinimumSize(QSize(0, 0))
+        self.balance_txt.setAlignment(Qt.AlignVCenter | Qt.AlignLeft)
+
+        # Add labels to layout without spacing
+        self.balance_panel_x.addWidget(self.current_balance_txt)
+        self.balance_panel_x.addWidget(self.balance_txt)
+
+        self.undo_button = QPushButton(self)
+        undo_icon = QIcon("undo.png")
+        self.undo_button.setIcon(undo_icon)
+        self.undo_button.move(500, 50)
+        self.undo_button.setIconSize(QSize(24, 24))
+        self.undo_button.setCursor(QCursor(link_cursor))
+        self.undo_button.clicked.connect(self.undo)
+
+        y = 142
+
+        self.amount_label = QLabel("Amount", self)
+        self.amount_label.move(28, y + 8)
+        self.amount_box = QLineEdit(self)
+        self.amount_box.move(83, y)
+        self.amount_box.setCursor(QCursor(type_cursor))
+        self.amount_box.setValidator(QIntValidator())
+
+        self.date_label = QLabel("Date", self)
+        self.date_label.move(200, y + 8)
+        self.date_box = QDateEdit(self)
+        self.date_box.setDisplayFormat("yyyy-MM-dd")
+        self.date_box.setCalendarPopup(True)
+        self.date_box.setDate(QDate.currentDate())
+        self.date_box.move(234, y)
+        self.date_box.setCursor(QCursor(type_cursor))
+
+        self.time_label = QLabel("Time", self)
+        self.time_label.move(370, y + 8)
+        self.time_box = QLineEdit(self)
+        self.time_box.setPlaceholderText("HH:mm")
+        self.time_box.setInputMask("00:00;_")
+        self.time_box.move(405, y)
+        self.time_box.setCursor(QCursor(type_cursor))
+
+        self.toggle_button = QPushButton("AM", self)
+        self.toggle_button.setGeometry(516, 146, 33, 20)
+        self.toggle_button.clicked.connect(self.toggle_between)
+        self.toggle_button.setCursor(QCursor(link_cursor))
+
+        self.paid = QRadioButton("Paid", self)
+        self.paid.move(28, 185)
+        self.paid.setCursor(QCursor(link_cursor))
+        self.received = QRadioButton("Received", self)
+        self.received.move(90, 185)
+        self.received.setCursor(QCursor(link_cursor))
+        self.update_radio = QRadioButton("Update", self)
+        self.update_radio.move(180, 185)
+        self.update_radio.setCursor(QCursor(link_cursor))
+
+        self.description_label = QLabel("Description (optional)", self)
+        self.description_label.move(28, 235)
+        self.description_box = QTextEdit(self)
+        self.description_box.move(28, 255)
+        self.description_box.viewport().setCursor(QCursor(type_cursor))
+        self.description_box.setFixedSize(521, 82)
+        self.description_box.setPlaceholderText("max 50 characters")
+
+        self.save_button = QPushButton("Save", self)
+        self.save_button.clicked.connect(self.save)
+        self.save_button.move(29, 348)
+        self.save_button.setCursor(QCursor(link_cursor))
+
+        self.transaction_label = QLabel("Recent Transactions:", self)
+        self.transaction_label.move(28, 400)
+        self.transaction_scroll = QScrollArea(self)
+        self.transaction_scroll.setGeometry(21, 424, 525, 198)
+        self.transaction_scroll.setWidgetResizable(True)
+        self.transaction_box = QLabel(self)
+        self.transaction_box.setGeometry(21, 424, 525, 198)
+        self.transaction_box.setAlignment(Qt.AlignLeft | Qt.AlignTop)
+        self.transaction_scroll.setWidget(self.transaction_box)
+
+        # Defining Object Names
+        self.balance_panel.setObjectName("balance_panel")
+        self.current_balance_txt.setObjectName("current_balance_txt")
+        self.balance_txt.setObjectName("balance_txt")
+        self.undo_button.setObjectName("undo_button")
+        self.amount_label.setObjectName("amount_label")
+        self.amount_box.setObjectName("amount_box")
+        self.date_label.setObjectName("date_label")
+        self.date_box.setObjectName("date_box")
+        self.time_label.setObjectName("time_label")
+        self.time_box.setObjectName("time_box")
+        self.toggle_button.setObjectName("toggle_button")
+        self.paid.setObjectName("paid")
+        self.received.setObjectName("received")
+        self.update_radio.setObjectName("update_radio")
+        self.description_label.setObjectName("description_label")
+        self.description_box.setObjectName("description_box")
+        self.save_button.setObjectName("save_button")
+        self.transaction_label.setObjectName("transaction_label")
+        self.transaction_box.setObjectName("transaction_box")
+        self.transaction_scroll.setObjectName("transaction_scroll")
+
+        # Setting style.qss file as the style sheet of this window
+        with open("style.qss", "r") as file:
+            self.setStyleSheet(file.read())
+
+        self.current_balance()
+        self.update_transaction_box()
+
+    def current_balance(self):
+        amount = 0
+        with open("log.txt", "r") as log:
+            for line in log:
+                if line.startswith("+"):
+                    amount += int(line.split("Rs. ")[1].split(" ")[0].replace(",", ""))
+                elif line.startswith("(-)"):
+                    amount -= int(line.split("Rs. ")[1].split(" ")[0].replace(",", ""))
+                elif line.startswith("[UPDATED]"):
+                    amount = int(line.split("Rs. ")[1].split(" ")[0].replace(",", ""))
+
+        if amount < 0:
+            amount = 0
+
+        self.balance = amount
+        self.balance_txt.setText(f"Rs. {self.balance:,}")
+
+    def undo(self):
+        with open("log.txt", "r") as file:
+            log = file.readlines()
+
+        if log:
+            with open("log.txt", "w") as file:
+                file.writelines(log[:-1])
+
+        self.update_transaction_box()
+        self.current_balance()
+
+    def update_transaction_box(self):
+        with open("log.txt", "r") as file:
+            log = file.readlines()
+
+        log.reverse()
+
+        colored_log = []
+
+        for lines in log:
+            if lines.startswith("+"):
+                colored_log.append(f'<span style="color:rgb(45, 194, 45);">{lines.strip()}</span><br>')
+            elif lines.startswith("(-)"):
+                colored_log.append(f'<span style="color:rgb(216, 62, 62);">{lines.strip()}</span><br>')
+            elif lines.startswith("[UPDATED]"):
+                colored_log.append(f'<span style="color:rgb(31, 200, 230);">{lines.strip()}</span><br>')
+
+        reversed_colored_log = "".join(colored_log)
+
+        self.transaction_box.setTextFormat(Qt.RichText)
+        self.transaction_box.setText(reversed_colored_log)
+
+    def toggle_between(self):
+        if self.toggle_button.text() == "AM":
+            self.toggle_button.setText("PM")
+        else:
+            self.toggle_button.setText("AM")
+
+    def save(self):
+        if self.amount_box.text() == "":
+            warning = QMessageBox(self)
+            warning.setWindowTitle("Amount Required")
+            warning.setText("Fill the AMOUNT field")
+            warning.exec_()
+            return
+
+        time = ""
+
+        time_text = self.time_box.text()
+        if len(time_text) == 5:
+            time = f"{time_text}:00"
+
+        log = f"{'+' if self.paid.isChecked() else '(-)'} Rs. {self.amount_box.text()} at {self.date_box.text()} {time} \n"
+
+        with open("log.txt", "a") as file:
+            file.write(log)
+
+        self.update_transaction_box()
+        self.current_balance()
+
+        self.amount_box.clear()
+        self.time_box.clear()
+        self.description_box.clear()
+        self.paid.setChecked(True)
+        self.date_box.setDate(QDate.currentDate())
+        self.toggle_button.setText("AM")
+
+
+if __name__ == '__main__':
+    app = QApplication(sys.argv)
+    window = Capito()
+    window.show()
+    sys.exit(app.exec_())

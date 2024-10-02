@@ -1,6 +1,6 @@
 import sys
-from PyQt5.QtWidgets import QApplication, QWidget, QFrame, QLabel, QLineEdit, QTextEdit, QScrollArea, QPushButton, QRadioButton, QButtonGroup, QHBoxLayout, QVBoxLayout, QComboBox, QDateEdit, QCalendarWidget, QMessageBox
-from PyQt5.QtCore import Qt, QDate
+from PyQt5.QtWidgets import QApplication, QWidget, QSizePolicy, QFrame, QLabel, QLineEdit, QTextEdit, QScrollArea, QPushButton, QRadioButton, QButtonGroup, QHBoxLayout, QVBoxLayout, QComboBox, QDateEdit, QCalendarWidget, QMessageBox
+from PyQt5.QtCore import Qt, QDate, QSize
 from PyQt5.QtGui import QFont, QFontDatabase, QIcon, QPalette, QColor, QCursor, QPixmap, QIntValidator
 
 
@@ -28,17 +28,28 @@ class Capito(QWidget):
         # Balance showing panel
         self.balance_panel = QFrame(self)
         self.balance_panel.setFrameShape(QFrame.StyledPanel)
-        self.balance_panel.setGeometry(22, 47, 323, 54)
+        self.balance_panel.setGeometry(22, 47, 330, 54)
 
         self.balance_panel_x = QHBoxLayout(self.balance_panel)
+        self.balance_panel_x.setSpacing(10)
 
         self.current_balance_txt = QLabel("Current Balance:", self.balance_panel)
 
         self.balance = 0
         self.balance_txt = QLabel(f"Rs. {self.balance:,}", self.balance_panel)
+        
 
         self.balance_panel_x.addWidget(self.current_balance_txt)
         self.balance_panel_x.addWidget(self.balance_txt)
+        self.balance_panel_x.addStretch()
+
+        self.undo_button = QPushButton(self)
+        undo_icon = QIcon("undo.png")
+        self.undo_button.setIcon(undo_icon)
+        self.undo_button.move(500, 50)
+        self.undo_button.setIconSize(QSize(24, 24))
+        self.undo_button.setCursor(QCursor(link_cursor))
+        self.undo_button.clicked.connect(self.undo)
 
 
         y = 142
@@ -115,6 +126,7 @@ class Capito(QWidget):
         self.balance_panel.setObjectName("balance_panel")
         self.current_balance_txt.setObjectName("current_balance_txt")
         self.balance_txt.setObjectName("balance_txt")
+        self.undo_button.setObjectName("undo_button")
         self.amount_label.setObjectName("amount_label")
         self.amount_box.setObjectName("amount_box")
         self.date_label.setObjectName("date_label")
@@ -156,9 +168,31 @@ class Capito(QWidget):
         
         if amount < 0:
             amount = 0
-        
-        self.balance = amount
-        self.balance_txt.setText(f"Rs. {self.balance:,}")
+
+        if amount <= 9999999:
+            self.balance = amount
+            self.balance_txt.setText(f"Rs. {self.balance:,}")
+        else:
+            self.undo()
+            warning = QMessageBox(self)
+            warning.setWindowTitle("Maximum balance reached")
+            warning.setText("Maximum balance is limited to 9,999,999")
+            warning.exec_()
+            return
+            
+
+    
+
+    def undo(self):
+        with open("log.txt", "r") as file:
+            log = file.readlines()
+
+        if log:
+            with open("log.txt", "w") as file:
+                file.writelines(log[:-1])
+
+        self.update_transaction_box()
+        self.current_balance()
 
 
     
@@ -202,31 +236,48 @@ class Capito(QWidget):
             warning.exec_()
             return
         
-        time = self.time_box.text().split(":")
-        hour = int(time[0])
-        minutes = int(time[1])
+        time = ""
+
+        time_text = self.time_box.text()
+        if len(time_text) == 5:
+            time = self.time_box.text().split(":")
+            hour = int(time[0])
+            minutes = int(time[1])
+            if not(0 <= minutes <= 59 and 0 <= hour <= 24):
+                time_warning = QMessageBox()
+                time_warning.setWindowTitle("Time error")
+                time_warning.setText("Please enter valid time")
+                time_warning.exec_()
+                return
+            else:
+                if hour > 12:
+                    hour -= 12
+                    self.toggle_button.setText("PM")
+                elif hour == 00:
+                    hour = 12
+                    self.toggle_button.setText("AM")
+                
+                time = " at " + f"{hour:02}:{minutes:02}" + self.toggle_button.text().lower()
         
-        if self.time_box.text() == ":" or not(len(self.time_box.text()) < 5 or 0 <= minutes <= 59 and 0 <= hour <= 24):
+        elif len(time_text) > 1:
             time_warning = QMessageBox()
             time_warning.setWindowTitle("Time error")
             time_warning.setText("Please enter valid time")
             time_warning.exec_()
             return
-        else:
-            if hour > 12:
-                hour -= 12
-                self.toggle_button.setText("PM")
-            elif hour == 00:
-                hour = 12
-                self.toggle_button.setText("AM")
-            
-            time = " at " + f"{hour:02}:{minutes:02}" + self.toggle_button.text().lower()
          
 
         if not (self.paid.isChecked() or self.received.isChecked() or self.update_radio.isChecked()):
             warning = QMessageBox(self)
             warning.setWindowTitle("Selection Required")
             warning.setText("Please select either 'Paid', 'Received' or 'Update'")
+            warning.exec_()
+            return
+        
+        if len(self.description_box.text()) > 50:
+            warning = QMessageBox(self)
+            warning.setWindowTitle("Maximum Character Limit Reached")
+            warning.setText("The description can be a maximum of 50 characters long")
             warning.exec_()
             return
         

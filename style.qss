@@ -21,6 +21,12 @@ QWidget {
     font-weight: 500;
 }
 
+#undo_button {
+    background: none;
+    border: none;
+    padding: 0;
+}
+
 #amount_label {
     color: white;
     font-size: 14px;
@@ -120,15 +126,19 @@ QTextEdit {
     padding: 3px;
     min-width: 51px;
     font-weight: bold;
+    transition: all 1s ease;
 }
 
-#manual_edit {
-    color: rgba(255, 255, 255, 0.479);
-    font-size: 12px;
-    text-decoration: underline;
-    background: none;
-    font-weight: 400;
-}
+/* #save_button:hover {
+    color: #677941;
+    background-color:#ffffff;
+    border: 2px solid #677941;
+    border-radius: 13px;
+    padding: 3px;
+    min-width: 51px;
+    font-weight: bold;
+} */
+
 
 #transaction_label {
     color: white;
